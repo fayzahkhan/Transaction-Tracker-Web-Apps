@@ -15,6 +15,9 @@ app.get('/', (req, res) => {
   res.json({ message: 'Transaction Tracker API is running' });
 });
 
+const transactionRoutes = require('./routes/transactions');
+app.use('/api/transactions', transactionRoutes);
+
 // Connect to MongoDB, then start server
 mongoose
   .connect(process.env.MONGO_URI)
