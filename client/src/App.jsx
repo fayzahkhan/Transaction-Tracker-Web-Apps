@@ -1,122 +1,161 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+
+import { useEffect, useState } from 'react';
+import SummaryCards from './components/SummaryCards';
+import TransactionForm from './components/TransactionForm';
+import FilterBar from './components/FilterBar';
+import TransactionList from './components/TransactionList';
+import CategoryChart from './components/CategoryChart';
+import './App.css';
+
+const API_URL = 'http://localhost:5000/api/transactions';
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [transactions, setTransactions] = useState([]);
+  const [summary, setSummary] = useState({
+    totalIncome: 0,
+    totalExpenses: 0,
+    balance: 0,
+    expensesByCategory: [],
+  });
+
+  const [typeFilter, setTypeFilter] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  const fetchData = async () => {
+    try {
+      setError('');
+
+      const params = new URLSearchParams();
+
+      if (typeFilter) params.append('type', typeFilter);
+      if (categoryFilter) params.append('category', categoryFilter);
+
+      const query = params.toString()
+        ? `?${params.toString()}`
+        : '';
+
+      const [txRes, sumRes] = await Promise.all([
+        fetch(`${API_URL}${query}`),
+        fetch(`${API_URL}/summary`),
+      ]);
+
+      if (!txRes.ok || !sumRes.ok) {
+        throw new Error('Failed to load data from server');
+      }
+
+      const txData = await txRes.json();
+      const sumData = await sumRes.json();
+
+      setTransactions(txData);
+      setSummary(sumData);
+
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, [typeFilter, categoryFilter]);
+
+  const handleAdd = async (newTx) => {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(newTx),
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      const msg =
+        data.errors?.[0]?.msg ||
+        data.error ||
+        'Failed to save transaction';
+
+      throw new Error(msg);
+    }
+
+    await fetchData();
+  };
+
+  const handleDelete = async (id) => {
+    const res = await fetch(`${API_URL}/${id}`, {
+      method: 'DELETE',
+    });
+
+    if (!res.ok) {
+      setError('Failed to delete transaction');
+      return;
+    }
+
+    await fetchData();
+  };
+
+  const handleResetFilters = () => {
+    setTypeFilter('');
+    setCategoryFilter('');
+  };
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
+    <div className="app-container">
+
+      <header className="app-header">
+        <h1>Transaction Tracker</h1>
+        <p>Personal income &amp; expense dashboard</p>
+      </header>
+
+      <main>
+
+        {error && (
+          <p className="error-msg" role="alert">
+            {error}
           </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+        )}
 
-      <div className="ticks"></div>
+        <SummaryCards summary={summary} />
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+        <div className="dashboard-grid">
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+          <div className="left-column">
+            <TransactionForm onAdd={handleAdd} />
+
+            <CategoryChart
+              data={summary.expensesByCategory}
+            />
+          </div>
+
+          <section
+            className="panel"
+            aria-label="Transaction history"
+          >
+            <h2>Transactions</h2>
+
+            <FilterBar
+              typeFilter={typeFilter}
+              categoryFilter={categoryFilter}
+              onTypeChange={setTypeFilter}
+              onCategoryChange={setCategoryFilter}
+              onReset={handleResetFilters}
+            />
+
+            <TransactionList
+              transactions={transactions}
+              onDelete={handleDelete}
+              loading={loading}
+            />
+          </section>
+
+        </div>
+      </main>
+    </div>
+  );
 }
 
-export default App
+export default App;
