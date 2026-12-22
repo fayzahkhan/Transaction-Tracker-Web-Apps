@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react';
 import SummaryCards from './components/SummaryCards';
 import TransactionForm from './components/TransactionForm';
@@ -6,10 +5,12 @@ import FilterBar from './components/FilterBar';
 import TransactionList from './components/TransactionList';
 import CategoryChart from './components/CategoryChart';
 import './App.css';
+import LandingPage from './LandingPage';
 
 const API_URL = 'http://localhost:5000/api/transactions';
 
 function App() {
+  const [started, setStarted] = useState(false);
   const [transactions, setTransactions] = useState([]);
   const [summary, setSummary] = useState({
     totalIncome: 0,
@@ -102,6 +103,10 @@ function App() {
     setTypeFilter('');
     setCategoryFilter('');
   };
+
+  if (!started) {
+    return <LandingPage onStart={() => setStarted(true)} />;
+  }
 
   return (
     <div className="app-container">

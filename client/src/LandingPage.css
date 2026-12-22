@@ -1,0 +1,42 @@
+.landing {
+  box-sizing: border-box;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 2rem;
+  padding: clamp(1.5rem, 5vw, 4rem);
+  background: #d1fae5;
+  color: #064e3b;
+}
+
+.landing h1 {
+  margin: 0;
+  font-size: clamp(3rem, 9vw, 7rem);
+  font-weight: 800;
+  line-height: 1.1;
+  text-align: left;
+}
+
+.landing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2rem;
+  font-size: 1.25rem;
+}
+
+.landing button {
+  min-height: 52px;
+  padding: 0 2.25rem;
+  border: 0;
+  border-radius: 8px;
+  background: #064e3b;
+  color: #fff;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.landing button:focus-visible { outline: 3px solid #064e3b; outline-offset: 3px; }
