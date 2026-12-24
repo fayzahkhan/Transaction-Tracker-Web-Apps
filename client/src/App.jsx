@@ -1,41 +1,42 @@
-import { useEffect, useState } from 'react';
-import SummaryCards from './components/SummaryCards';
-import TransactionForm from './components/TransactionForm';
-import FilterBar from './components/FilterBar';
-import TransactionList from './components/TransactionList';
-import CategoryChart from './components/CategoryChart';
-import './App.css';
+import { useCallback, useEffect, useState } from 'react';
 import LandingPage from './LandingPage';
+import Layout from './components/Layout';
+import DashboardPage from './pages/DashboardPage';
+import TransactionsPage from './pages/TransactionsPage';
+import AnalyticsPage from './pages/AnalyticsPage';
+import SettingsPage from './pages/SettingsPage';
+import './App.css';
 
 const API_URL = 'http://localhost:5000/api/transactions';
 
+const INITIAL_SUMMARY = {
+  totalIncome: 0,
+  totalExpenses: 0,
+  balance: 0,
+  expensesByCategory: [],
+};
+
 function App() {
   const [started, setStarted] = useState(false);
+  const [activePage, setActivePage] = useState('dashboard');
   const [transactions, setTransactions] = useState([]);
-  const [summary, setSummary] = useState({
-    totalIncome: 0,
-    totalExpenses: 0,
-    balance: 0,
-    expensesByCategory: [],
-  });
+  const [summary, setSummary] = useState(INITIAL_SUMMARY);
+  const [editing, setEditing] = useState(null);
 
+  const [searchQuery, setSearchQuery] = useState('');
   const [typeFilter, setTypeFilter] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     try {
       setError('');
 
       const params = new URLSearchParams();
-
       if (typeFilter) params.append('type', typeFilter);
       if (categoryFilter) params.append('category', categoryFilter);
-
-      const query = params.toString()
-        ? `?${params.toString()}`
-        : '';
+      const query = params.toString() ? `?${params.toString()}` : '';
 
       const [txRes, sumRes] = await Promise.all([
         fetch(`${API_URL}${query}`),
@@ -43,46 +44,60 @@ function App() {
       ]);
 
       if (!txRes.ok || !sumRes.ok) {
-        throw new Error('Failed to load data from server');
+        throw new Error('Failed to load data from server.');
       }
 
       const txData = await txRes.json();
       const sumData = await sumRes.json();
 
-      setTransactions(txData);
-      setSummary(sumData);
-
+      setTransactions(Array.isArray(txData) ? txData : []);
+      setSummary({
+        totalIncome: Number(sumData.totalIncome || 0),
+        totalExpenses: Number(sumData.totalExpenses || 0),
+        balance: Number(sumData.balance || 0),
+        expensesByCategory: Array.isArray(sumData.expensesByCategory)
+          ? sumData.expensesByCategory
+          : [],
+      });
     } catch (err) {
-      setError(err.message);
+      setError(err.message || 'Unable to reach backend API.');
     } finally {
       setLoading(false);
     }
-  };
+  }, [typeFilter, categoryFilter]);
 
   useEffect(() => {
     fetchData();
-  }, [typeFilter, categoryFilter]);
+  }, [fetchData]);
 
   const handleAdd = async (newTx) => {
     const res = await fetch(API_URL, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(newTx),
     });
 
     const data = await res.json();
-
     if (!res.ok) {
-      const msg =
-        data.errors?.[0]?.msg ||
-        data.error ||
-        'Failed to save transaction';
-
-      throw new Error(msg);
+      throw new Error(data.errors?.[0]?.msg || data.error || 'Failed to save transaction.');
     }
 
+    await fetchData();
+  };
+
+  const handleUpdate = async (id, changes) => {
+    const res = await fetch(`${API_URL}/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(changes),
+    });
+
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.errors?.[0]?.msg || data.error || 'Failed to update transaction.');
+    }
+
+    setEditing(null);
     await fetchData();
   };
 
@@ -92,16 +107,25 @@ function App() {
     });
 
     if (!res.ok) {
-      setError('Failed to delete transaction');
+      setError('Failed to delete transaction.');
       return;
     }
 
+    if (editing && editing._id === id) {
+      setEditing(null);
+    }
     await fetchData();
   };
 
   const handleResetFilters = () => {
     setTypeFilter('');
     setCategoryFilter('');
+    setSearchQuery('');
+  };
+
+  const handleStartEdit = (tx) => {
+    setEditing(tx);
+    setActivePage('transactions');
   };
 
   if (!started) {
@@ -109,57 +133,54 @@ function App() {
   }
 
   return (
-    <div className="app-container">
+    <Layout
+      activePage={activePage}
+      onNavigate={setActivePage}
+      searchQuery={searchQuery}
+      onSearchChange={setSearchQuery}
+      onBackToLanding={() => setStarted(false)}
+    >
+      {error && (
+        <p className="error-msg" role="alert">
+          {error}
+        </p>
+      )}
 
-      <header className="app-header">
-        <h1>Transaction Tracker</h1>
-        <p>Personal income &amp; expense dashboard</p>
-      </header>
+      {activePage === 'dashboard' && (
+        <DashboardPage
+          summary={summary}
+          transactions={transactions}
+          loading={loading}
+          onDelete={handleDelete}
+          onGoToTransactions={() => setActivePage('transactions')}
+        />
+      )}
 
-      <main>
+      {activePage === 'transactions' && (
+        <TransactionsPage
+          transactions={transactions}
+          loading={loading}
+          editing={editing}
+          searchQuery={searchQuery}
+          typeFilter={typeFilter}
+          categoryFilter={categoryFilter}
+          onTypeChange={setTypeFilter}
+          onCategoryChange={setCategoryFilter}
+          onResetFilters={handleResetFilters}
+          onAdd={handleAdd}
+          onEdit={handleStartEdit}
+          onUpdate={handleUpdate}
+          onCancelEdit={() => setEditing(null)}
+          onDelete={handleDelete}
+        />
+      )}
 
-        {error && (
-          <p className="error-msg" role="alert">
-            {error}
-          </p>
-        )}
+      {activePage === 'analytics' && (
+        <AnalyticsPage summary={summary} transactions={transactions} />
+      )}
 
-        <SummaryCards summary={summary} />
-
-        <div className="dashboard-grid">
-
-          <div className="left-column">
-            <TransactionForm onAdd={handleAdd} />
-
-            <CategoryChart
-              data={summary.expensesByCategory}
-            />
-          </div>
-
-          <section
-            className="panel"
-            aria-label="Transaction history"
-          >
-            <h2>Transactions</h2>
-
-            <FilterBar
-              typeFilter={typeFilter}
-              categoryFilter={categoryFilter}
-              onTypeChange={setTypeFilter}
-              onCategoryChange={setCategoryFilter}
-              onReset={handleResetFilters}
-            />
-
-            <TransactionList
-              transactions={transactions}
-              onDelete={handleDelete}
-              loading={loading}
-            />
-          </section>
-
-        </div>
-      </main>
-    </div>
+      {activePage === 'settings' && <SettingsPage />}
+    </Layout>
   );
 }
 

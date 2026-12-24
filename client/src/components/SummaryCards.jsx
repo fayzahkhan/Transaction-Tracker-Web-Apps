@@ -1,15 +1,12 @@
+import { usePreferences } from '../context/PreferencesContext';
 
 function SummaryCards({ summary }) {
-  const formatMoney = (value) =>
-    new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-    }).format(value || 0);
+  const { formatMoney } = usePreferences();
 
   return (
     <section className="summary-grid" aria-label="Financial summary">
       <div className="card balance">
-        <h2>Balance</h2>
+        <h2>Total Balance</h2>
         <p>{formatMoney(summary.balance)}</p>
       </div>
 

@@ -1,4 +1,3 @@
-
 import {
   PieChart,
   Pie,
@@ -7,9 +6,10 @@ import {
   Legend,
   ResponsiveContainer,
 } from 'recharts';
+import { usePreferences } from '../context/PreferencesContext';
 
 const COLORS = [
-  '#4f46e5',
+  '#5145e5',
   '#0ea5e9',
   '#10b981',
   '#f59e0b',
@@ -19,15 +19,13 @@ const COLORS = [
   '#64748b',
 ];
 
-function CategoryChart({ data }) {
+function CategoryChart({ data, donut = false }) {
+  const { formatMoney } = usePreferences();
+
   if (!data || data.length === 0) {
     return (
-      <section
-        className="panel"
-        aria-label="Expenses by category chart"
-      >
+      <section className="panel" aria-label="Expenses by category chart">
         <h2>Spending by Category</h2>
-
         <p className="empty-msg">
           Add an expense to see your category breakdown.
         </p>
@@ -36,10 +34,7 @@ function CategoryChart({ data }) {
   }
 
   return (
-    <section
-      className="panel"
-      aria-label="Expenses by category chart"
-    >
+    <section className="panel" aria-label="Expenses by category chart">
       <h2>Spending by Category</h2>
 
       <div className="chart-wrapper">
@@ -51,6 +46,7 @@ function CategoryChart({ data }) {
               nameKey="category"
               cx="50%"
               cy="50%"
+              innerRadius={donut ? 52 : 0}
               outerRadius={85}
               label={({ name, percent }) =>
                 `${name} (${((percent || 0) * 100).toFixed(0)}%)`
@@ -64,12 +60,7 @@ function CategoryChart({ data }) {
               ))}
             </Pie>
 
-            <Tooltip
-              formatter={(value) =>
-                `$${Number(value).toFixed(2)}`
-              }
-            />
-
+            <Tooltip formatter={(value) => formatMoney(value)} />
             <Legend />
           </PieChart>
         </ResponsiveContainer>

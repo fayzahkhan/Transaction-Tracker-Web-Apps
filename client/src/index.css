@@ -1,5 +1,30 @@
-
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --primary: #5145e5;
+  --primary-hover: #4338ca;
+  --bg: #f4f6f9;
+  --surface: #ffffff;
+  --surface-subtle: #f8fafc;
+  --text: #1e293b;
+  --text-muted: #64748b;
+  --border: #e2e8f0;
+  --income: #10b981;
+  --expense: #ef4444;
+  --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+}
+
+:root[data-theme='dark'] {
+  --primary: #6366f1;
+  --primary-hover: #818cf8;
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --surface-subtle: #0f172a;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border: #334155;
+  --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+}
 
 * {
   box-sizing: border-box;
@@ -8,16 +33,24 @@
 }
 
 body {
-  font-family: 'Inter', sans-serif;
-  background: #f1f5f9;
-  color: #1e293b;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
   line-height: 1.6;
+  overflow-x: hidden;
 }
 
-button, input, select {
+button,
+input,
+select {
   font: inherit;
 }
 
 button {
   cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
 }

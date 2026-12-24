@@ -7,15 +7,16 @@
   align-items: flex-start;
   gap: 2rem;
   padding: clamp(1.5rem, 5vw, 4rem);
-  background: #d1fae5;
+  background: #d1fae5 var(--landing-bg, url("./Webappbg.png")) center / cover no-repeat;
   color: #064e3b;
 }
 
 .landing h1 {
   margin: 0;
-  font-size: clamp(3rem, 9vw, 7rem);
+  margin-top: clamp(1rem, 4vh, 3rem);
+  font-size: clamp(4.25rem, 12vw, 9.5rem);
   font-weight: 800;
-  line-height: 1.1;
+  line-height: 1.05;
   text-align: left;
 }
 
@@ -24,12 +25,12 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 2rem;
-  font-size: 1.25rem;
+  font-size: clamp(1.5rem, 2.5vw, 2.25rem);
 }
 
 .landing button {
-  min-height: 52px;
-  padding: 0 2.25rem;
+  min-height: 60px;
+  padding: 0 2.5rem;
   border: 0;
   border-radius: 8px;
   background: #064e3b;
@@ -39,4 +40,7 @@
   cursor: pointer;
 }
 
-.landing button:focus-visible { outline: 3px solid #064e3b; outline-offset: 3px; }
+.landing button:focus-visible {
+  outline: 3px solid #064e3b;
+  outline-offset: 3px;
+}
