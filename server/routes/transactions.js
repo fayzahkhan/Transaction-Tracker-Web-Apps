@@ -15,10 +15,53 @@ function handleValidationErrors(req, res, next) {
   return next();
 }
 
+const transactionValidation = [
+  body('title')
+    .trim()
+    .notEmpty()
+    .withMessage('Title is required')
+    .isLength({ max: 100 })
+    .withMessage('Title must be 100 characters or fewer'),
+  body('amount')
+    .notEmpty()
+    .withMessage('Amount is required')
+    .isFloat({ gt: 0 })
+    .withMessage('Amount must be a number greater than 0')
+    .toFloat(),
+  body('type')
+    .trim()
+    .isIn(['income', 'expense'])
+    .withMessage('Type must be either income or expense'),
+  body('category')
+    .trim()
+    .notEmpty()
+    .withMessage('Category is required')
+    .isLength({ max: 60 })
+    .withMessage('Category must be 60 characters or fewer'),
+  body('date')
+    .optional({ checkFalsy: true })
+    .isISO8601()
+    .withMessage('Date must be a valid ISO date'),
+];
+
+const objectIdValidation = [
+  param('id')
+    .custom((value) => mongoose.Types.ObjectId.isValid(value))
+    .withMessage('Invalid transaction ID'),
+];
+
 // GET /api/transactions
 router.get('/', async (req, res) => {
   try {
-    const items = await Transaction.find().sort({ date: -1, createdAt: -1 });
+    const filter = {};
+    if (req.query.type === 'income' || req.query.type === 'expense') {
+      filter.type = req.query.type;
+    }
+    if (req.query.category) {
+      filter.category = String(req.query.category).trim();
+    }
+
+    const items = await Transaction.find(filter).sort({ date: -1, createdAt: -1 });
     res.json(items);
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -28,28 +71,46 @@ router.get('/', async (req, res) => {
 // GET /api/transactions/summary (MongoDB aggregation)
 router.get('/summary', async (req, res) => {
   try {
-    const rows = await Transaction.aggregate([
-      {
-        $group: {
-          _id: '$type',
-          total: { $sum: { $toDouble: '$amount' } },
-          count: { $sum: 1 },
+    const [typeRows, categoryRows] = await Promise.all([
+      Transaction.aggregate([
+        {
+          $group: {
+            _id: '$type',
+            total: { $sum: { $toDouble: '$amount' } },
+            count: { $sum: 1 },
+          },
         },
-      },
+      ]),
+      Transaction.aggregate([
+        { $match: { type: 'expense' } },
+        {
+          $group: {
+            _id: '$category',
+            total: { $sum: { $toDouble: '$amount' } },
+          },
+        },
+        { $sort: { total: -1 } },
+      ]),
     ]);
 
     let totalIncome = 0;
     let totalExpenses = 0;
 
-    for (const row of rows) {
+    for (const row of typeRows) {
       if (row._id === 'income') totalIncome = row.total;
       if (row._id === 'expense') totalExpenses = row.total;
     }
+
+    const expensesByCategory = categoryRows.map((row) => ({
+      category: row._id || 'Other',
+      total: row.total,
+    }));
 
     res.json({
       totalIncome,
       totalExpenses,
       balance: totalIncome - totalExpenses,
+      expensesByCategory,
     });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -59,41 +120,14 @@ router.get('/summary', async (req, res) => {
 // POST /api/transactions
 router.post(
   '/',
-  [
-    body('title')
-      .trim()
-      .notEmpty()
-      .withMessage('Title is required')
-      .isLength({ max: 120 })
-      .withMessage('Title must be 120 characters or fewer'),
-    body('amount')
-      .notEmpty()
-      .withMessage('Amount is required')
-      .isFloat({ gt: 0 })
-      .withMessage('Amount must be a number greater than 0')
-      .toFloat(),
-    body('type')
-      .trim()
-      .isIn(['income', 'expense'])
-      .withMessage('Type must be either income or expense'),
-    body('category')
-      .optional({ checkFalsy: true })
-      .trim()
-      .isLength({ max: 60 })
-      .withMessage('Category must be 60 characters or fewer'),
-    body('date')
-      .optional({ checkFalsy: true })
-      .isISO8601()
-      .withMessage('Date must be a valid ISO date'),
-    handleValidationErrors,
-  ],
+  [...transactionValidation, handleValidationErrors],
   async (req, res) => {
     try {
       const payload = {
         title: req.body.title,
         amount: req.body.amount,
         type: req.body.type,
-        category: req.body.category || 'General',
+        category: req.body.category,
         ...(req.body.date ? { date: new Date(req.body.date) } : {}),
       };
 
@@ -105,15 +139,41 @@ router.post(
   }
 );
 
+// PUT /api/transactions/:id
+router.put(
+  '/:id',
+  [...objectIdValidation, ...transactionValidation, handleValidationErrors],
+  async (req, res) => {
+    try {
+      const payload = {
+        title: req.body.title,
+        amount: req.body.amount,
+        type: req.body.type,
+        category: req.body.category,
+        ...(req.body.date ? { date: new Date(req.body.date) } : {}),
+      };
+
+      const updated = await Transaction.findByIdAndUpdate(
+        req.params.id,
+        payload,
+        { new: true, runValidators: true }
+      );
+
+      if (!updated) {
+        return res.status(404).json({ error: 'Transaction not found' });
+      }
+
+      res.json(updated);
+    } catch (err) {
+      res.status(400).json({ error: err.message });
+    }
+  }
+);
+
 // DELETE /api/transactions/:id
 router.delete(
   '/:id',
-  [
-    param('id')
-      .custom((value) => mongoose.Types.ObjectId.isValid(value))
-      .withMessage('Invalid transaction ID'),
-    handleValidationErrors,
-  ],
+  [...objectIdValidation, handleValidationErrors],
   async (req, res) => {
     try {
       const deleted = await Transaction.findByIdAndDelete(req.params.id);

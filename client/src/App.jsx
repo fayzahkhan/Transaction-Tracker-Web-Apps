@@ -16,6 +16,15 @@ const INITIAL_SUMMARY = {
   expensesByCategory: [],
 };
 
+function getApiErrorMessage(data, fallback) {
+  return (
+    data?.details?.[0]?.msg ||
+    data?.errors?.[0]?.msg ||
+    data?.error ||
+    fallback
+  );
+}
+
 function App() {
   const [started, setStarted] = useState(false);
   const [activePage, setActivePage] = useState('dashboard');
@@ -79,7 +88,9 @@ function App() {
 
     const data = await res.json();
     if (!res.ok) {
-      throw new Error(data.errors?.[0]?.msg || data.error || 'Failed to save transaction.');
+      throw new Error(
+        getApiErrorMessage(data, 'Failed to save transaction.')
+      );
     }
 
     await fetchData();
@@ -94,7 +105,9 @@ function App() {
 
     const data = await res.json();
     if (!res.ok) {
-      throw new Error(data.errors?.[0]?.msg || data.error || 'Failed to update transaction.');
+      throw new Error(
+        getApiErrorMessage(data, 'Failed to update transaction.')
+      );
     }
 
     setEditing(null);
@@ -107,7 +120,8 @@ function App() {
     });
 
     if (!res.ok) {
-      setError('Failed to delete transaction.');
+      const data = await res.json().catch(() => null);
+      setError(getApiErrorMessage(data, 'Failed to delete transaction.'));
       return;
     }
 
