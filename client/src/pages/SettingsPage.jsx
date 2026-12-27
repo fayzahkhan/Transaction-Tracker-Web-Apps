@@ -5,9 +5,11 @@ export default function SettingsPage() {
     currency,
     theme,
     compactRows,
+    monthlyBudget,
     setCurrency,
     setTheme,
     setCompactRows,
+    setMonthlyBudget,
   } = usePreferences();
 
   return (
@@ -56,6 +58,27 @@ export default function SettingsPage() {
               <option value="USD">USD (US Dollar)</option>
               <option value="GBP">GBP (British Pound)</option>
             </select>
+          </div>
+
+          <div className="settings-row">
+            <label htmlFor="budget-input">
+              <strong>Monthly Budget Target (USD base)</strong>
+              <span className="settings-desc">
+                Shows a progress bar and alert on the Dashboard at 80% and 100%.
+              </span>
+            </label>
+            <input
+              id="budget-input"
+              type="number"
+              min="1"
+              step="10"
+              value={monthlyBudget}
+              onChange={(e) => {
+                const val = Number(e.target.value);
+                if (Number.isFinite(val) && val > 0) setMonthlyBudget(val);
+              }}
+              className="settings-select"
+            />
           </div>
 
           <div className="settings-row">

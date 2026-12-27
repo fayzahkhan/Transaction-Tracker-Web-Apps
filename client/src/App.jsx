@@ -88,9 +88,7 @@ function App() {
 
     const data = await res.json();
     if (!res.ok) {
-      throw new Error(
-        getApiErrorMessage(data, 'Failed to save transaction.')
-      );
+      throw new Error(getApiErrorMessage(data, 'Failed to save transaction.'));
     }
 
     await fetchData();
@@ -98,16 +96,14 @@ function App() {
 
   const handleUpdate = async (id, changes) => {
     const res = await fetch(`${API_URL}/${id}`, {
-      method: 'PATCH',
+      method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(changes),
     });
 
     const data = await res.json();
     if (!res.ok) {
-      throw new Error(
-        getApiErrorMessage(data, 'Failed to update transaction.')
-      );
+      throw new Error(getApiErrorMessage(data, 'Failed to update transaction.'));
     }
 
     setEditing(null);

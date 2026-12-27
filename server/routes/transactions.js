@@ -1,8 +1,5 @@
-const express = require('express');
 const mongoose = require('mongoose');
 const { body, param, validationResult } = require('express-validator');
-const router = express.Router();
-const Transaction = require('../models/Transaction');
 
 function handleValidationErrors(req, res, next) {
   const errors = validationResult(req);
@@ -13,6 +10,16 @@ function handleValidationErrors(req, res, next) {
     });
   }
   return next();
+}
+
+function escapeRegex(value) {
+  return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function formatCategoryLabel(raw) {
+  const cleaned = String(raw || 'Other').trim().replace(/\s+/g, ' ');
+  if (!cleaned) return 'Other';
+  return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
 }
 
 const transactionValidation = [
@@ -50,139 +57,10 @@ const objectIdValidation = [
     .withMessage('Invalid transaction ID'),
 ];
 
-// GET /api/transactions
-router.get('/', async (req, res) => {
-  try {
-    const filter = {};
-    if (req.query.type === 'income' || req.query.type === 'expense') {
-      filter.type = req.query.type;
-    }
-    if (req.query.category) {
-      filter.category = String(req.query.category).trim();
-    }
-
-    const items = await Transaction.find(filter).sort({ date: -1, createdAt: -1 });
-    res.json(items);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
-// GET /api/transactions/summary (MongoDB aggregation)
-router.get('/summary', async (req, res) => {
-  try {
-    const [typeRows, categoryRows] = await Promise.all([
-      Transaction.aggregate([
-        {
-          $group: {
-            _id: '$type',
-            total: { $sum: { $toDouble: '$amount' } },
-            count: { $sum: 1 },
-          },
-        },
-      ]),
-      Transaction.aggregate([
-        { $match: { type: 'expense' } },
-        {
-          $group: {
-            _id: '$category',
-            total: { $sum: { $toDouble: '$amount' } },
-          },
-        },
-        { $sort: { total: -1 } },
-      ]),
-    ]);
-
-    let totalIncome = 0;
-    let totalExpenses = 0;
-
-    for (const row of typeRows) {
-      if (row._id === 'income') totalIncome = row.total;
-      if (row._id === 'expense') totalExpenses = row.total;
-    }
-
-    const expensesByCategory = categoryRows.map((row) => ({
-      category: row._id || 'Other',
-      total: row.total,
-    }));
-
-    res.json({
-      totalIncome,
-      totalExpenses,
-      balance: totalIncome - totalExpenses,
-      expensesByCategory,
-    });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
-// POST /api/transactions
-router.post(
-  '/',
-  [...transactionValidation, handleValidationErrors],
-  async (req, res) => {
-    try {
-      const payload = {
-        title: req.body.title,
-        amount: req.body.amount,
-        type: req.body.type,
-        category: req.body.category,
-        ...(req.body.date ? { date: new Date(req.body.date) } : {}),
-      };
-
-      const created = await Transaction.create(payload);
-      res.status(201).json(created);
-    } catch (err) {
-      res.status(400).json({ error: err.message });
-    }
-  }
-);
-
-// PUT /api/transactions/:id
-router.put(
-  '/:id',
-  [...objectIdValidation, ...transactionValidation, handleValidationErrors],
-  async (req, res) => {
-    try {
-      const payload = {
-        title: req.body.title,
-        amount: req.body.amount,
-        type: req.body.type,
-        category: req.body.category,
-        ...(req.body.date ? { date: new Date(req.body.date) } : {}),
-      };
-
-      const updated = await Transaction.findByIdAndUpdate(
-        req.params.id,
-        payload,
-        { new: true, runValidators: true }
-      );
-
-      if (!updated) {
-        return res.status(404).json({ error: 'Transaction not found' });
-      }
-
-      res.json(updated);
-    } catch (err) {
-      res.status(400).json({ error: err.message });
-    }
-  }
-);
-
-// DELETE /api/transactions/:id
-router.delete(
-  '/:id',
-  [...objectIdValidation, handleValidationErrors],
-  async (req, res) => {
-    try {
-      const deleted = await Transaction.findByIdAndDelete(req.params.id);
-      if (!deleted) return res.status(404).json({ error: 'Not found' });
-      res.json({ deleted: true, id: req.params.id });
-    } catch (err) {
-      res.status(400).json({ error: err.message });
-    }
-  }
-);
-
-module.exports = router;
+module.exports = {
+  handleValidationErrors,
+  escapeRegex,
+  formatCategoryLabel,
+  transactionValidation,
+  objectIdValidation,
+};

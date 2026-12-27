@@ -1,86 +1,64 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 
-const STORAGE_KEY = 'tt_preferences_v1';
+const PreferencesContext = createContext();
 
-const CURRENCY_CONFIG = {
-  AED: { locale: 'en-AE', currency: 'AED', rate: 3.6725 },
-  USD: { locale: 'en-US', currency: 'USD', rate: 1 },
-  GBP: { locale: 'en-GB', currency: 'GBP', rate: 0.79 },
-};
-
-const DEFAULT_PREFS = {
-  currency: 'USD',
-  theme: 'light',
-  compactRows: false,
-};
-
-const PreferencesContext = createContext(null);
+const RATES = { USD: 1, AED: 3.67, GBP: 0.79 };
+const SYMBOLS = { USD: '$', AED: 'AED ', GBP: '£' };
 
 export function PreferencesProvider({ children }) {
-  const [prefs, setPrefs] = useState(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-      return { ...DEFAULT_PREFS, ...(saved || {}) };
-    } catch {
-      return DEFAULT_PREFS;
-    }
+  const [theme, setTheme] = useState(
+    () => localStorage.getItem('tt-theme') || 'light'
+  );
+  const [currency, setCurrency] = useState(
+    () => localStorage.getItem('tt-currency') || 'USD'
+  );
+  const [compactRows, setCompactRows] = useState(
+    () => localStorage.getItem('tt-compact') === 'true'
+  );
+  const [monthlyBudget, setMonthlyBudget] = useState(() => {
+    const saved = Number(localStorage.getItem('tt-budget'));
+    return Number.isFinite(saved) && saved > 0 ? saved : 1000;
   });
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', prefs.theme);
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
-    } catch {
-      // Ignore storage quota errors in private browsing
-    }
-  }, [prefs]);
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('tt-theme', theme);
+  }, [theme]);
 
-  const setCurrency = (currency) => {
-    if (!CURRENCY_CONFIG[currency]) return;
-    setPrefs((prev) => ({ ...prev, currency }));
-  };
+  useEffect(() => {
+    localStorage.setItem('tt-currency', currency);
+  }, [currency]);
 
-  const setTheme = (theme) => {
-    if (theme !== 'light' && theme !== 'dark') return;
-    setPrefs((prev) => ({ ...prev, theme }));
-  };
+  useEffect(() => {
+    localStorage.setItem('tt-compact', String(compactRows));
+  }, [compactRows]);
 
-  const setCompactRows = (compactRows) => {
-    setPrefs((prev) => ({ ...prev, compactRows: Boolean(compactRows) }));
-  };
+  useEffect(() => {
+    localStorage.setItem('tt-budget', String(monthlyBudget));
+  }, [monthlyBudget]);
 
-  // Stored amounts are treated as base USD; convert for display
-  const formatMoney = (amountInUsd) => {
-    const cfg = CURRENCY_CONFIG[prefs.currency] || CURRENCY_CONFIG.USD;
-    const converted = Number(amountInUsd || 0) * cfg.rate;
-    return new Intl.NumberFormat(cfg.locale, {
-      style: 'currency',
-      currency: cfg.currency,
+  const formatMoney = (value) => {
+    const rate = RATES[currency] || 1;
+    const symbol = SYMBOLS[currency] || '$';
+    const converted = Number(value || 0) * rate;
+    return `${symbol}${converted.toLocaleString(undefined, {
+      minimumFractionDigits: 2,
       maximumFractionDigits: 2,
-    }).format(converted);
-  };
-
-  const currencySymbol = () => {
-    const cfg = CURRENCY_CONFIG[prefs.currency] || CURRENCY_CONFIG.USD;
-    return new Intl.NumberFormat(cfg.locale, {
-      style: 'currency',
-      currency: cfg.currency,
-    })
-      .formatToParts(0)
-      .find((p) => p.type === 'currency')?.value || cfg.currency;
+    })}`;
   };
 
   return (
     <PreferencesContext.Provider
       value={{
-        currency: prefs.currency,
-        theme: prefs.theme,
-        compactRows: prefs.compactRows,
-        setCurrency,
+        theme,
         setTheme,
+        currency,
+        setCurrency,
+        compactRows,
         setCompactRows,
+        monthlyBudget,
+        setMonthlyBudget,
         formatMoney,
-        currencySymbol,
       }}
     >
       {children}
@@ -89,9 +67,5 @@ export function PreferencesProvider({ children }) {
 }
 
 export function usePreferences() {
-  const ctx = useContext(PreferencesContext);
-  if (!ctx) {
-    throw new Error('usePreferences must be used inside PreferencesProvider');
-  }
-  return ctx;
+  return useContext(PreferencesContext);
 }

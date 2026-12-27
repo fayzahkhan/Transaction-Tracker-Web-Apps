@@ -49,7 +49,7 @@ export default function DashboardPage({
   onDelete,
   onGoToTransactions,
 }) {
-  const { formatMoney } = usePreferences();
+  const { formatMoney, monthlyBudget } = usePreferences();
 
   const recentTransactions = useMemo(
     () => (transactions || []).slice(0, 5),
@@ -61,9 +61,67 @@ export default function DashboardPage({
     [transactions]
   );
 
+  const thisMonthSpent = useMemo(() => {
+    const now = new Date();
+    return (transactions || [])
+      .filter((tx) => {
+        if (tx.type !== 'expense') return false;
+        const d = new Date(tx.date);
+        return (
+          d.getMonth() === now.getMonth() &&
+          d.getFullYear() === now.getFullYear()
+        );
+      })
+      .reduce((sum, tx) => sum + Number(tx.amount || 0), 0);
+  }, [transactions]);
+
+  const budgetPercent =
+    monthlyBudget > 0 ? Math.round((thisMonthSpent / monthlyBudget) * 100) : 0;
+  const barWidth = Math.min(budgetPercent, 100);
+  const budgetStatus =
+    budgetPercent >= 100 ? 'over' : budgetPercent >= 80 ? 'warning' : 'ok';
+
   return (
     <div className="page-stack">
       <SummaryCards summary={summary} />
+
+      <section className="panel" aria-label="Monthly budget progress">
+        <div className="panel-header-row">
+          <h2>Monthly Budget</h2>
+          <span className="tx-meta">
+            {formatMoney(thisMonthSpent)} / {formatMoney(monthlyBudget)} ({budgetPercent}%)
+          </span>
+        </div>
+
+        <div
+          className="budget-track"
+          role="progressbar"
+          aria-valuenow={barWidth}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label="Monthly spending against budget"
+        >
+          <div
+            className={`budget-fill ${budgetStatus}`}
+            style={{ width: `${barWidth}%` }}
+          />
+        </div>
+
+        {budgetStatus === 'over' && (
+          <p
+            className="error-msg"
+            role="alert"
+            style={{ marginTop: 12, marginBottom: 0 }}
+          >
+            Overspending alert: you have exceeded your monthly budget.
+          </p>
+        )}
+        {budgetStatus === 'warning' && (
+          <p className="warning-msg" role="status">
+            Heads up: you have used {budgetPercent}% of your monthly budget.
+          </p>
+        )}
+      </section>
 
       <div className="dashboard-grid">
         <div className="left-column">
@@ -89,7 +147,10 @@ export default function DashboardPage({
             )}
           </section>
 
-          <CategoryChart data={summary.expensesByCategory} />
+          <CategoryChart
+            data={summary.expensesByCategory}
+            transactions={transactions}
+          />
         </div>
 
         <section className="panel" aria-label="Recent transactions">

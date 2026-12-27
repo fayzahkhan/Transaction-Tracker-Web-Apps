@@ -5,7 +5,6 @@
   animation: fadeUp 0.35s var(--ease-spring) both;
 }
 
-/* Summary cards */
 .summary-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -69,7 +68,6 @@
   color: var(--text);
 }
 
-/* Grids */
 .dashboard-grid {
   display: grid;
   grid-template-columns: 0.95fr 1.3fr;
@@ -90,7 +88,6 @@
   gap: 22px;
 }
 
-/* Panels */
 .panel {
   background: var(--surface);
   padding: 24px;
@@ -127,7 +124,6 @@
   margin-bottom: 0;
 }
 
-/* Transaction form */
 .tx-form {
   display: flex;
   flex-direction: column;
@@ -189,7 +185,6 @@
   flex-wrap: wrap;
 }
 
-/* Buttons */
 .btn-primary {
   flex: 1;
   min-width: 140px;
@@ -230,13 +225,18 @@
   transition: border-color 0.2s ease, transform 0.2s var(--ease-spring), background-color 0.2s ease;
 }
 
-.btn-reset:hover {
+.btn-reset:hover:not(:disabled) {
   border-color: var(--primary);
   transform: translateY(-1px);
 }
 
-.btn-reset:active {
+.btn-reset:active:not(:disabled) {
   transform: scale(0.97);
+}
+
+.btn-reset:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .btn-link {
@@ -253,7 +253,6 @@
   text-decoration: underline;
 }
 
-/* Filters */
 .filter-bar {
   display: flex;
   flex-wrap: wrap;
@@ -272,7 +271,6 @@
   min-width: 135px;
 }
 
-/* Transaction list */
 .tx-list {
   list-style: none;
   display: flex;
@@ -385,7 +383,6 @@
   transform: translateY(-1px);
 }
 
-/* Settings */
 .settings-list {
   display: flex;
   flex-direction: column;
@@ -449,7 +446,46 @@
   color: #fff;
 }
 
-/* Messages & charts */
+.budget-track {
+  width: 100%;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.budget-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--income);
+  transition: width 0.25s ease;
+}
+
+.budget-fill.warning {
+  background: #f59e0b;
+}
+
+.budget-fill.over {
+  background: var(--expense);
+}
+
+.warning-msg {
+  background: rgba(245, 158, 11, 0.14);
+  color: #b45309;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  padding: 10px 14px;
+  border-radius: 10px;
+  margin-top: 12px;
+  font-size: 14px;
+  font-weight: 500;
+  animation: fadeUp 0.25s var(--ease-spring) both;
+}
+
+:root[data-theme='dark'] .warning-msg {
+  color: #fbbf24;
+}
+
 .error-msg {
   background: var(--danger-bg);
   color: var(--danger-text);
@@ -472,7 +508,6 @@
   height: 260px;
 }
 
-/* Safety guard if a child component has hardcoded white text on a light surface */
 :root:not([data-theme='dark']) .panel [style*='color: rgb(255, 255, 255)'],
 :root:not([data-theme='dark']) .panel [style*='color:#fff'],
 :root:not([data-theme='dark']) .panel [style*='color: #fff'],
@@ -480,7 +515,6 @@
   color: var(--text) !important;
 }
 
-/* Responsive */
 @media (max-width: 950px) {
   .dashboard-grid,
   .analytics-grid {
