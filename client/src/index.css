@@ -1,8 +1,10 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
 :root {
+  color-scheme: light;
   --primary: #5145e5;
   --primary-hover: #4338ca;
+  --primary-glow: rgba(81, 69, 229, 0.22);
   --bg: #f4f6f9;
   --surface: #ffffff;
   --surface-subtle: #f8fafc;
@@ -11,19 +13,30 @@
   --border: #e2e8f0;
   --income: #10b981;
   --expense: #ef4444;
-  --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+  --danger-text: #b91c1c;
+  --danger-bg: rgba(239, 68, 68, 0.14);
+  --danger-border: rgba(239, 68, 68, 0.35);
+  --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+  --shadow-hover: 0 14px 30px rgba(15, 23, 42, 0.12);
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 :root[data-theme='dark'] {
+  color-scheme: dark;
   --primary: #6366f1;
   --primary-hover: #818cf8;
+  --primary-glow: rgba(99, 102, 241, 0.3);
   --bg: #0f172a;
   --surface: #1e293b;
   --surface-subtle: #0f172a;
   --text: #f1f5f9;
   --text-muted: #94a3b8;
   --border: #334155;
-  --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+  --danger-text: #fca5a5;
+  --danger-bg: rgba(239, 68, 68, 0.2);
+  --danger-border: rgba(248, 113, 113, 0.45);
+  --shadow: 0 4px 18px rgba(0, 0, 0, 0.38);
+  --shadow-hover: 0 14px 34px rgba(0, 0, 0, 0.58);
 }
 
 * {
@@ -38,6 +51,7 @@ body {
   color: var(--text);
   line-height: 1.6;
   overflow-x: hidden;
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 button,
@@ -53,4 +67,25 @@ button {
 :focus-visible {
   outline: 3px solid var(--primary);
   outline-offset: 2px;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

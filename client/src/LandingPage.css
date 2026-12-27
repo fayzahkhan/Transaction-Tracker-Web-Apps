@@ -31,16 +31,46 @@
 .landing button {
   min-height: 60px;
   padding: 0 2.5rem;
-  border: 0;
+  border: 2px solid #064e3b;
   border-radius: 8px;
   background: #064e3b;
-  color: #fff;
+  color: #ffffff;
   font: inherit;
   font-weight: 800;
   cursor: pointer;
+  box-shadow: 0 8px 20px rgba(6, 78, 59, 0.22);
+  transition:
+    background-color 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.landing button:hover {
+  background: #ffffff;
+  color: #064e3b;
+  border-color: #064e3b;
+  transform: translateY(-3px);
+  box-shadow: 0 14px 28px rgba(6, 78, 59, 0.3);
+}
+
+.landing button:active {
+  transform: translateY(0) scale(0.97);
 }
 
 .landing button:focus-visible {
   outline: 3px solid #064e3b;
   outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing button {
+    transition: none;
+  }
+
+  .landing button:hover,
+  .landing button:active {
+    transform: none;
+  }
 }

@@ -2,6 +2,7 @@
   display: flex;
   flex-direction: column;
   gap: 22px;
+  animation: fadeUp 0.35s var(--ease-spring) both;
 }
 
 /* Summary cards */
@@ -14,18 +15,44 @@
 .card {
   background: var(--surface);
   padding: 24px;
-  border-radius: 14px;
+  border-radius: 16px;
   box-shadow: var(--shadow);
   border: 1px solid var(--border);
   border-left: 5px solid var(--primary);
+  transition: transform 0.25s var(--ease-spring),
+              box-shadow 0.25s var(--ease-spring),
+              border-color 0.25s ease;
+  animation: fadeUp 0.42s var(--ease-spring) both;
+}
+
+.card:nth-child(2) {
+  animation-delay: 0.05s;
+}
+
+.card:nth-child(3) {
+  animation-delay: 0.1s;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-hover);
+  border-color: var(--primary);
 }
 
 .card.income {
   border-left-color: var(--income);
 }
 
+.card.income:hover {
+  border-color: var(--income);
+}
+
 .card.expense {
   border-left-color: var(--expense);
+}
+
+.card.expense:hover {
+  border-color: var(--expense);
 }
 
 .card h2 {
@@ -67,9 +94,18 @@
 .panel {
   background: var(--surface);
   padding: 24px;
-  border-radius: 14px;
+  border-radius: 16px;
   border: 1px solid var(--border);
   box-shadow: var(--shadow);
+  transition: transform 0.25s var(--ease-spring),
+              box-shadow 0.25s var(--ease-spring),
+              border-color 0.25s ease;
+  animation: fadeUp 0.45s var(--ease-spring) both;
+}
+
+.panel:hover {
+  box-shadow: var(--shadow-hover);
+  border-color: var(--primary);
 }
 
 .panel h2 {
@@ -124,10 +160,27 @@
   width: 100%;
   padding: 11px 12px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--surface-subtle);
   color: var(--text);
   font-size: 14px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.form-group input:hover,
+.form-group select:hover,
+.filter-group select:hover,
+.settings-select:hover {
+  border-color: var(--primary);
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.filter-group select:focus,
+.settings-select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-glow);
 }
 
 .form-actions {
@@ -144,12 +197,22 @@
   color: #fff;
   border: none;
   padding: 12px 16px;
-  border-radius: 8px;
+  border-radius: 10px;
   font-weight: 600;
+  box-shadow: 0 4px 14px var(--primary-glow);
+  transition: background-color 0.2s ease,
+              transform 0.2s var(--ease-spring),
+              box-shadow 0.2s ease;
 }
 
-.btn-primary:hover {
+.btn-primary:hover:not(:disabled) {
   background: var(--primary-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px var(--primary-glow);
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
 }
 
 .btn-primary:disabled {
@@ -162,8 +225,18 @@
   color: var(--text);
   border: 1px solid var(--border);
   padding: 10px 14px;
-  border-radius: 8px;
+  border-radius: 10px;
   font-weight: 600;
+  transition: border-color 0.2s ease, transform 0.2s var(--ease-spring), background-color 0.2s ease;
+}
+
+.btn-reset:hover {
+  border-color: var(--primary);
+  transform: translateY(-1px);
+}
+
+.btn-reset:active {
+  transform: scale(0.97);
 }
 
 .btn-link {
@@ -172,6 +245,12 @@
   color: var(--primary);
   font-weight: 600;
   font-size: 14px;
+  transition: transform 0.18s var(--ease-spring), opacity 0.2s ease;
+}
+
+.btn-link:hover {
+  transform: translateX(3px);
+  text-decoration: underline;
 }
 
 /* Filters */
@@ -212,8 +291,17 @@
   gap: 12px;
   padding: 14px 16px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--surface-subtle);
+  transition: transform 0.22s var(--ease-spring),
+              border-color 0.2s ease,
+              box-shadow 0.22s var(--ease-spring);
+}
+
+.tx-item:hover {
+  transform: translateX(4px);
+  border-color: var(--primary);
+  box-shadow: var(--shadow);
 }
 
 .tx-list.compact .tx-item {
@@ -266,23 +354,35 @@
 }
 
 .btn-edit {
-  background: rgba(81, 69, 229, 0.12);
+  background: rgba(81, 69, 229, 0.14);
   color: var(--primary);
-  border: none;
+  border: 1px solid rgba(81, 69, 229, 0.28);
   padding: 7px 10px;
-  border-radius: 6px;
+  border-radius: 8px;
   font-size: 12px;
   font-weight: 600;
+  transition: transform 0.18s var(--ease-spring), background-color 0.2s ease;
+}
+
+.btn-edit:hover {
+  background: rgba(81, 69, 229, 0.24);
+  transform: translateY(-1px);
 }
 
 .btn-delete {
-  background: rgba(239, 68, 68, 0.14);
-  color: #dc2626;
-  border: none;
+  background: var(--danger-bg);
+  color: var(--danger-text);
+  border: 1px solid var(--danger-border);
   padding: 7px 10px;
-  border-radius: 6px;
+  border-radius: 8px;
   font-size: 12px;
   font-weight: 600;
+  transition: transform 0.18s var(--ease-spring), background-color 0.2s ease;
+}
+
+.btn-delete:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
 }
 
 /* Settings */
@@ -297,13 +397,20 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding-bottom: 16px;
+  padding: 8px 10px 22px;
+  border-radius: 10px;
   border-bottom: 1px solid var(--border);
+  transition: background-color 0.2s ease, transform 0.2s var(--ease-spring);
+}
+
+.settings-row:hover {
+  background: var(--surface-subtle);
+  transform: translateX(3px);
 }
 
 .settings-row:last-child {
   border-bottom: none;
-  padding-bottom: 0;
+  padding-bottom: 8px;
 }
 
 .settings-desc {
@@ -319,16 +426,22 @@
 .segmented {
   display: inline-flex;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 10px;
   overflow: hidden;
+  background: var(--surface-subtle);
 }
 
 .segmented button {
   border: none;
-  background: var(--surface-subtle);
+  background: transparent;
   color: var(--text);
   padding: 8px 14px;
   font-weight: 600;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.segmented button:hover:not(.active) {
+  background: rgba(99, 102, 241, 0.14);
 }
 
 .segmented button.active {
@@ -338,13 +451,14 @@
 
 /* Messages & charts */
 .error-msg {
-  background: rgba(239, 68, 68, 0.14);
-  color: #dc2626;
-  border: 1px solid rgba(239, 68, 68, 0.35);
+  background: var(--danger-bg);
+  color: var(--danger-text);
+  border: 1px solid var(--danger-border);
   padding: 12px 14px;
-  border-radius: 8px;
+  border-radius: 10px;
   margin-bottom: 16px;
   font-weight: 500;
+  animation: fadeUp 0.25s var(--ease-spring) both;
 }
 
 .empty-msg {
@@ -356,6 +470,14 @@
 .chart-wrapper {
   width: 100%;
   height: 260px;
+}
+
+/* Safety guard if a child component has hardcoded white text on a light surface */
+:root:not([data-theme='dark']) .panel [style*='color: rgb(255, 255, 255)'],
+:root:not([data-theme='dark']) .panel [style*='color:#fff'],
+:root:not([data-theme='dark']) .panel [style*='color: #fff'],
+:root:not([data-theme='dark']) .panel [style*='color: white'] {
+  color: var(--text) !important;
 }
 
 /* Responsive */

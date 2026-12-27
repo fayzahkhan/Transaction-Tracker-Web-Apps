@@ -98,7 +98,7 @@ function App() {
 
   const handleUpdate = async (id, changes) => {
     const res = await fetch(`${API_URL}/${id}`, {
-      method: 'PUT',
+      method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(changes),
     });
