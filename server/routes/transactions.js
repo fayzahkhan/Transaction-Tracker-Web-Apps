@@ -76,7 +76,7 @@ router.get('/', async (req, res) => {
     if (req.query.category) {
       const trimmed = String(req.query.category).trim();
       if (trimmed) {
-        filter.category = new RegExp($escapeRegex(trimmed), 'i');
+        filter.category = new RegExp(`^${escapeRegex(trimmed)}$`, 'i');
       }
     }
 
