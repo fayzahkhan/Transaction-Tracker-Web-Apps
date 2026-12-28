@@ -1,0 +1,13 @@
+# Transaction Tracker
+
+A MERN personal finance app we built for CCO5011-20. You can log income and expenses, watch your monthly budget, and check where your money actually goes.
+
+## What's in it
+- Full CRUD for transactions, plus search and type/category filters
+- MongoDB aggregation on `/api/transactions/summary` so totals and category slices stay accurate (no duplicate `"food"` vs `"Food"` slices)
+- Request checks with `express-validator`, Mongo `ObjectId` checks, and escaped regex filtering so search/filters don't break
+- Monthly budget bar with warnings, Recharts graphs, and edit/delete actions in recent activity
+- Light and dark glass themes using `bg-light.jpg` and `bg-dark.jpg` (switched in Settings), with visible focus rings and reduced-motion support
+- Split `client` and `server` folders so each teammate could own files and push real commits
+
+## Run it locally
