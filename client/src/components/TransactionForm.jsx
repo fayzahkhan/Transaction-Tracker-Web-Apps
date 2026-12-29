@@ -11,86 +11,55 @@ const CATEGORIES = [
   'Other',
 ];
 
-const todayIso = () => new Date().toISOString().split('T')[0];
+const today = () => new Date().toISOString().split('T')[0];
 
-function TransactionForm({ editing, onAdd, onUpdate, onCancel }) {
+export default function TransactionForm({ editing, onAdd, onUpdate, onCancel }) {
   const [title, setTitle] = useState('');
   const [amount, setAmount] = useState('');
   const [type, setType] = useState('expense');
   const [category, setCategory] = useState('Food');
-  const [date, setDate] = useState(todayIso);
+  const [date, setDate] = useState(today);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    if (editing) {
-      setTitle(editing.title || '');
-      setAmount(editing.amount !== undefined ? String(editing.amount) : '');
-      setType(editing.type === 'income' ? 'income' : 'expense');
-      setCategory(editing.category || 'Food');
-      setDate(
-        editing.date
-          ? new Date(editing.date).toISOString().split('T')[0]
-          : todayIso()
-      );
-      setError('');
-    } else {
+    setError('');
+    if (!editing) {
       setTitle('');
       setAmount('');
       setType('expense');
       setCategory('Food');
-      setDate(todayIso());
-      setError('');
+      setDate(today());
+      return;
     }
-  }, [editing]);
 
-  const validate = () => {
-    if (!title.trim()) {
-      return 'Please enter a transaction title.';
-    }
-    const numericAmount = Number(amount);
-    if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
-      return 'Amount must be greater than 0.';
-    }
-    if (!category) {
-      return 'Please select a category.';
-    }
-    if (!date || Number.isNaN(new Date(date).getTime())) {
-      return 'Please choose a valid date.';
-    }
-    if (type !== 'income' && type !== 'expense') {
-      return 'Type must be income or expense.';
-    }
-    return '';
-  };
+    setTitle(editing.title || '');
+    setAmount(editing.amount !== undefined ? String(editing.amount) : '');
+    setType(editing.type === 'income' ? 'income' : 'expense');
+    setCategory(editing.category || 'Food');
+    setDate(editing.date ? new Date(editing.date).toISOString().split('T')[0] : today());
+  }, [editing]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const validationError = validate();
-    if (validationError) {
-      setError(validationError);
-      return;
-    }
+    const num = Number(amount);
+
+    if (!title.trim()) return setError('Please enter a transaction title.');
+    if (!Number.isFinite(num) || num <= 0) return setError('Amount must be greater than 0.');
+    if (!category) return setError('Please select a category.');
+    if (!date || Number.isNaN(new Date(date).getTime())) return setError('Please choose a valid date.');
+    if (type !== 'income' && type !== 'expense') return setError('Type must be income or expense.');
 
     setError('');
     setSubmitting(true);
 
-    const payload = {
-      title: title.trim(),
-      amount: Number(amount),
-      type,
-      category,
-      date,
-    };
+    const payload = { title: title.trim(), amount: num, type, category, date };
 
     try {
       if (editing && onUpdate) {
         await onUpdate(editing._id, payload);
       } else {
         await onAdd(payload);
-      }
-
-      if (!editing) {
         setTitle('');
         setAmount('');
       }
@@ -102,17 +71,9 @@ function TransactionForm({ editing, onAdd, onUpdate, onCancel }) {
   };
 
   return (
-    <section
-      className="panel"
-      aria-label={editing ? 'Edit transaction' : 'Add new transaction'}
-    >
+    <section className="panel">
       <h2>{editing ? 'Edit Transaction' : 'Add Transaction'}</h2>
-
-      {error && (
-        <p className="error-msg" role="alert">
-          {error}
-        </p>
-      )}
+      {error && <p className="error-msg" role="alert">{error}</p>}
 
       <form onSubmit={handleSubmit} className="tx-form" noValidate>
         <div className="form-group">
@@ -142,11 +103,7 @@ function TransactionForm({ editing, onAdd, onUpdate, onCancel }) {
 
           <div className="form-group">
             <label htmlFor="tx-type">Type</label>
-            <select
-              id="tx-type"
-              value={type}
-              onChange={(e) => setType(e.target.value)}
-            >
+            <select id="tx-type" value={type} onChange={(e) => setType(e.target.value)}>
               <option value="expense">Expense</option>
               <option value="income">Income</option>
             </select>
@@ -156,49 +113,25 @@ function TransactionForm({ editing, onAdd, onUpdate, onCancel }) {
         <div className="form-row">
           <div className="form-group">
             <label htmlFor="tx-category">Category</label>
-            <select
-              id="tx-category"
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-            >
+            <select id="tx-category" value={category} onChange={(e) => setCategory(e.target.value)}>
               {CATEGORIES.map((cat) => (
-                <option key={cat} value={cat}>
-                  {cat}
-                </option>
+                <option key={cat} value={cat}>{cat}</option>
               ))}
             </select>
           </div>
 
           <div className="form-group">
             <label htmlFor="tx-date">Date</label>
-            <input
-              id="tx-date"
-              type="date"
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-            />
+            <input id="tx-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
           </div>
         </div>
 
         <div className="form-actions">
-          <button
-            type="submit"
-            className="btn-primary"
-            disabled={submitting}
-          >
-            {submitting
-              ? 'Saving...'
-              : editing
-                ? 'Save Changes'
-                : 'Add Transaction'}
+          <button type="submit" className="btn-primary" disabled={submitting}>
+            {submitting ? 'Saving...' : editing ? 'Save Changes' : 'Add Transaction'}
           </button>
-
           {editing && onCancel && (
-            <button
-              type="button"
-              className="btn-reset"
-              onClick={onCancel}
-            >
+            <button type="button" className="btn-reset" onClick={onCancel}>
               Cancel
             </button>
           )}
@@ -207,5 +140,3 @@ function TransactionForm({ editing, onAdd, onUpdate, onCancel }) {
     </section>
   );
 }
-
-export default TransactionForm;

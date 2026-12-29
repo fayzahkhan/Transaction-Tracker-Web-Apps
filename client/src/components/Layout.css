@@ -219,10 +219,7 @@
     padding: 16px 14px;
   }
 
-  .search-box {
-    width: 100%;
-  }
-
+  .search-box,
   .search-box input {
     width: 100%;
   }

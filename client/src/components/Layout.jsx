@@ -61,27 +61,20 @@ export default function Layout({
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const handleSelect = (pageId) => {
-    onNavigate(pageId);
+  const pickPage = (id) => {
+    onNavigate(id);
     setMenuOpen(false);
   };
 
   return (
     <div className="layout-shell">
       {menuOpen && (
-        <div
-          className="sidebar-backdrop"
-          onClick={() => setMenuOpen(false)}
-          aria-hidden="true"
-        />
+        <div className="sidebar-backdrop" onClick={() => setMenuOpen(false)} />
       )}
 
-      <aside
-        className={`sidebar ${menuOpen ? 'open' : ''}`}
-        aria-label="Primary navigation"
-      >
+      <aside className={menuOpen ? 'sidebar open' : 'sidebar'}>
         <div className="sidebar-brand">
-          <span className="brand-dot" aria-hidden="true" />
+          <span className="brand-dot" />
           <span>Transaction Tracker</span>
         </div>
 
@@ -90,9 +83,8 @@ export default function Layout({
             <button
               key={item.id}
               type="button"
-              className={`nav-item ${activePage === item.id ? 'active' : ''}`}
-              aria-current={activePage === item.id ? 'page' : undefined}
-              onClick={() => handleSelect(item.id)}
+              className={activePage === item.id ? 'nav-item active' : 'nav-item'}
+              onClick={() => pickPage(item.id)}
             >
               <NavIcon id={item.id} />
               <span>{item.label}</span>
@@ -101,11 +93,7 @@ export default function Layout({
         </nav>
 
         <div className="sidebar-footer">
-          <button
-            type="button"
-            className="nav-item subtle"
-            onClick={onBackToLanding}
-          >
+          <button type="button" className="nav-item subtle" onClick={onBackToLanding}>
             <span>Landing Screen</span>
           </button>
         </div>
@@ -117,9 +105,7 @@ export default function Layout({
             <button
               type="button"
               className="menu-btn"
-              aria-label="Toggle navigation menu"
-              aria-expanded={menuOpen}
-              onClick={() => setMenuOpen((prev) => !prev)}
+              onClick={() => setMenuOpen((o) => !o)}
             >
               ☰
             </button>
@@ -132,7 +118,7 @@ export default function Layout({
           <div className="topbar-right">
             {(activePage === 'dashboard' || activePage === 'transactions') && (
               <label className="search-box">
-                <span className="sr-only">Search transactions by title</span>
+                <span className="sr-only">Search transactions</span>
                 <input
                   type="search"
                   placeholder="Search transactions..."
@@ -141,8 +127,8 @@ export default function Layout({
                 />
               </label>
             )}
-            <div className="profile-pill" aria-label="Student workspace">
-              <span className="avatar" aria-hidden="true">ST</span>
+            <div className="profile-pill">
+              <span className="avatar">ST</span>
               <span>Student</span>
             </div>
           </div>
