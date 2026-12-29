@@ -11,6 +11,7 @@ const CATEGORIES = [
   'Other',
 ];
 
+// ISO date string (YYYY-MM-DD) for <input type="date"> defaults.
 const today = () => new Date().toISOString().split('T')[0];
 
 export default function TransactionForm({ editing, onAdd, onUpdate, onCancel }) {
@@ -22,6 +23,7 @@ export default function TransactionForm({ editing, onAdd, onUpdate, onCancel }) 
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
+  // Sync fields when switching between add and edit modes, or clearing after save.
   useEffect(() => {
     setError('');
     if (!editing) {
@@ -44,6 +46,7 @@ export default function TransactionForm({ editing, onAdd, onUpdate, onCancel }) 
     e.preventDefault();
     const num = Number(amount);
 
+    // Keep validation client-side to catch bad numbers before hitting the API.
     if (!title.trim()) return setError('Please enter a transaction title.');
     if (!Number.isFinite(num) || num <= 0) return setError('Amount must be greater than 0.');
     if (!category) return setError('Please select a category.');
@@ -89,6 +92,7 @@ export default function TransactionForm({ editing, onAdd, onUpdate, onCancel }) 
 
         <div className="form-row">
           <div className="form-group">
+            {/* Amounts are stored in USD and converted at display time. */}
             <label htmlFor="tx-amount">Amount (USD base)</label>
             <input
               id="tx-amount"

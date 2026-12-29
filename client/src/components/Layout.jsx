@@ -59,8 +59,10 @@ export default function Layout({
   onBackToLanding,
   children,
 }) {
+  // Mobile drawer state only; desktop sidebar stays pinned.
   const [menuOpen, setMenuOpen] = useState(false);
 
+  // Close drawer after navigation on smaller screens.
   const pickPage = (id) => {
     onNavigate(id);
     setMenuOpen(false);
@@ -116,6 +118,7 @@ export default function Layout({
           </div>
 
           <div className="topbar-right">
+            {/* Search only applies on views that render a transaction feed. */}
             {(activePage === 'dashboard' || activePage === 'transactions') && (
               <label className="search-box">
                 <span className="sr-only">Search transactions</span>

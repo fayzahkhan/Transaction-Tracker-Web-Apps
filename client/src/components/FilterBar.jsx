@@ -1,3 +1,4 @@
+// Controlled filter/sort bar; parent owns the actual query state.
 const CATEGORIES = ['', 'Food', 'Transport', 'Bills', 'Shopping', 'Entertainment', 'Salary', 'Freelance', 'Other'];
 
 export default function FilterBar({

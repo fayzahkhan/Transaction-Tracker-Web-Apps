@@ -1,3 +1,4 @@
+// Displays balance, income, and expenses using the user's active currency format.
 import { usePreferences } from '../context/PreferencesContext';
 
 export default function SummaryCards({ summary }) {

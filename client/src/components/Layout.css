@@ -4,6 +4,7 @@
   background: var(--bg);
 }
 
+/* Sticky on desktop; slides in as a fixed drawer below 900px. */
 .sidebar {
   width: 240px;
   flex-shrink: 0;
@@ -176,6 +177,7 @@
   display: none;
 }
 
+/* Visually hidden label for screen readers. */
 .sr-only {
   position: absolute;
   width: 1px;
@@ -185,6 +187,7 @@
   white-space: nowrap;
 }
 
+/* Matches the mobile drawer breakpoint in Layout.js. */
 @media (max-width: 900px) {
   .menu-btn {
     display: inline-grid;

@@ -3,6 +3,7 @@ import { usePreferences } from '../context/PreferencesContext';
 
 export default function TransactionList({ transactions, onEdit, onDelete, loading, compact = false }) {
   const { formatMoney, compactRows } = usePreferences();
+  // Track which row is pending delete so we don't need a modal.
   const [confirmId, setConfirmId] = useState(null);
 
   if (loading) return <p className="empty-msg">Loading transactions...</p>;
@@ -10,6 +11,7 @@ export default function TransactionList({ transactions, onEdit, onDelete, loadin
     return <p className="empty-msg">No transactions found. Add one to get started!</p>;
   }
 
+  // Allow compact density both from parent props and user preferences.
   const listClass = compact || compactRows ? 'tx-list compact' : 'tx-list';
 
   return (

@@ -4,6 +4,7 @@ import { usePreferences } from '../context/PreferencesContext';
 
 const COLORS = ['#5145e5', '#10b981', '#f59e0b', '#ef4444', '#06b6d4', '#ec4899', '#8b5cf6', '#84cc16'];
 
+// Normalize casing/spacing so "food" and "Food " merge into one slice.
 function fixLabel(val) {
   const s = (val || 'Other').trim().replace(/\s+/g, ' ');
   return s ? s[0].toUpperCase() + s.slice(1).toLowerCase() : 'Other';
@@ -34,6 +35,7 @@ export default function CategoryChart({ data = [], transactions = [] }) {
     const fromSummary = Object.entries(summaryTotals).map(([name, value]) => ({ name, value }));
     const fromTx = Object.entries(txTotals).map(([name, value]) => ({ name, value }));
 
+    // Prefer raw expense transactions if they cover more categories than the summary payload.
     const rows = count > 0 && fromTx.length > fromSummary.length ? fromTx : fromSummary;
     return rows.sort((a, b) => b.value - a.value);
   }, [data, transactions]);
@@ -58,6 +60,7 @@ export default function CategoryChart({ data = [], transactions = [] }) {
                   cx="50%"
                   cy="50%"
                   outerRadius={82}
+                  // Small minAngle keeps tiny categories clickable and readable.
                   minAngle={6}
                   label={({ name, value }) => `${name} (${total ? Math.round((value / total) * 100) : 0}%)`}
                 >
