@@ -1,6 +1,6 @@
 # Transaction Tracker
 
-A MERN personal finance app we built for CCO5011-20. You can log income and expenses, watch your monthly budget, and check where your money actually goes.
+A MERN personal finance app built for Webapps. You can log income and expenses, watch your monthly budget, and check where your money actually goes.
 
 ## What's in it
 - Full CRUD for transactions, plus search and type/category filters
@@ -9,4 +9,50 @@ A MERN personal finance app we built for CCO5011-20. You can log income and expe
 - Monthly budget bar with warnings, Recharts graphs, and edit/delete actions in recent activity
 - Split `client` and `server` folders so each teammate could own files and push real commits
 
+## Project layout
+- `client/` – React (Vite) frontend, pages, components, `App.css`.
+- `server/` – Express API, Mongoose model, routes, and validation
+
 ## Run it locally
+
+### 1. Start the backend (`server`)
+cd server
+npm install
+
+Create a `server/.env` file with:
+PORT=5000
+MONGO_URI=your_mongodb_connection_string
+
+Then start the API:
+npm run dev
+
+The server runs on http://localhost:5000 (API base: http://localhost:5000/api/transactions).
+
+### 2. Start the frontend (`client`)
+Open a second terminal:
+cd client
+npm install
+npm run dev
+
+Open the local URL Vite prints in the terminal (usually http://localhost:5173).
+
+## Team contributions
+Faiza Imran: Implemented the repository setup (.gitignore, MongoDB Atlas connection, server/ setup, .env and .env.example, 
+Mongoose Transaction schema with timestamps: true, and server.js with cors() and express.json()) using class learning and Sololearn;
+used AI only for feature/setup brainstorming ideas. 
+
+Prithvi Giresh: Implemented server/routes/transactions.js (express-validator checks, GET /summary aggregation, query filtering, DELETE /:id, 
+and PATCH /:id), endpoint testing, App.jsx method alignment, dark mode contrast adjustments, and CSS hover animations using class learning and Sololearn; 
+used AI only for optional enhancement and UI polish ideas. 
+
+Mohammed Nowshad islam: Implemented the Vite React setup, 
+TransactionForm.jsx, and central state/API fetching in App.jsx using class learning and Sololearn; 
+used AI only for UX and interaction ideas.  
+
+Amina Mohammed Imtiaz: Implemented SummaryCards.jsx, FilterBar.jsx, TransactionList.jsx, 
+and CategoryChart.jsx using class learning and Sololearn;
+used AI only for chart/display brainstorming ideas. 
+
+Muhammad Saad khan: Implemented responsive and accessible styling (index.css, App.css), README.md, QA/ZIP checks, 
+and reference formatting using class learning and Sololearn; 
+used AI only for checklist and documentation brainstorming ideas. 
